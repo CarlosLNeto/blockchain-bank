@@ -1,0 +1,11 @@
+node_modules/
+cache/
+artifacts/
+.env
+*.log
+.DS_Store
+backend/contract-address.txt
+coverage/
+typechain/
+.runtime/
+logs/

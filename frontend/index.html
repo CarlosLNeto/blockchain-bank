@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Bank - Sistema Descentralizado de Transferências</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .info-banner {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #1e3c72;
+        }
+
+        .info-banner h2 {
+            color: #1e3c72;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .info-banner p {
+            color: #5a6c7d;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .info-banner ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .info-banner li {
+            color: #5a6c7d;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .network-status {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .network-status h3 {
+            color: #2c3e50;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .status-item label {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .status-item .value {
+            font-size: 14px;
+            color: #1e293b;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            color: #2c3e50;
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5a6c7d;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #f8fafc;
+            color: #1e3c72;
+        }
+
+        .nav-item.active {
+            background: #e8f0fe;
+            color: #1e3c72;
+            border-color: #1e3c72;
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            min-height: 500px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #1e3c72;
+            font-size: 22px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .section-description {
+            color: #5a6c7d;
+            font-size: 14px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1);
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #1e3c72;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2a5298;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f8fafc;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .user-dashboard {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .user-dashboard h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .dashboard-info {
+            display: grid;
+            gap: 10px;
+        }
+
+        .dashboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .dashboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .dashboard-label {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .dashboard-value {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .balance-display {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+
+        .accounts-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .account-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.2s;
+        }
+
+        .account-card:hover {
+            border-color: #1e3c72;
+            box-shadow: 0 2px 8px rgba(30, 60, 114, 0.15);
+        }
+
+        .account-header {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .account-detail {
+            font-size: 12px;
+            color: #5a6c7d;
+            margin: 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .account-detail strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .copy-field {
+            display: flex;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .copy-input {
+            flex: 1;
+            padding: 8px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            background: white;
+        }
+
+        .copy-btn {
+            padding: 8px 12px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #2a5298;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .instruction-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .instruction-box h4 {
+            color: #1e3c72;
+            font-size: 14px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .instruction-box ol {
+            margin-left: 20px;
+        }
+
+        .instruction-box li {
+            color: #5a6c7d;
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .feature-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .feature-card h4 {
+            color: #1e3c72;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: #5a6c7d;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #64748b;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🔗 Blockchain Bank</h1>
+        <p>Sistema Descentralizado de Transferências baseado em Ethereum</p>
+    </div>
+
+    <div class="container">
+        <!-- Information Banner -->
+        <div class="info-banner">
+            <h2>📚 Sobre o Sistema</h2>
+            <p>
+                Este é um sistema completo de blockchain implementado localmente para fins acadêmicos e de desenvolvimento.
+                O projeto demonstra conceitos fundamentais de tecnologias distribuídas, incluindo:
+            </p>
+            <ul>
+                <li><strong>Smart Contracts:</strong> Contratos inteligentes escritos em Solidity para gerenciar usuários e transações</li>
+                <li><strong>Descentralização:</strong> Dados armazenados na blockchain, sem autoridade central</li>
+                <li><strong>Transparência:</strong> Todas as transações são rastreáveis e verificáveis</li>
+                <li><strong>Segurança:</strong> Autenticação com hash de senha e validações em múltiplas camadas</li>
+            </ul>
+        </div>
+
+        <!-- Network Status -->
+        <div class="network-status">
+            <h3>📊 Status da Rede Blockchain</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <label>Contrato Deployado</label>
+                    <div class="value" id="contractAddress">Carregando...</div>
+                </div>
+                <div class="status-item">
+                    <label>Supply Disponível</label>
+                    <div class="value" id="totalSupply">Carregando...</div>
+                </div>
+                <div class="status-item">
+                    <label>Chain ID</label>
+                    <div class="value">1337</div>
+                </div>
+                <div class="status-item">
+                    <label>Saldo Inicial</label>
+                    <div class="value">10 tokens</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="message"></div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <h3>Menu de Navegação</h3>
+                <ul class="nav-menu">
+                    <li class="nav-item active" onclick="showSection('home')">🏠 Início</li>
+                    <li class="nav-item" onclick="showSection('register')">📝 Cadastro de Usuário</li>
+                    <li class="nav-item" onclick="showSection('login')">🔐 Login</li>
+                    <li class="nav-item" onclick="showSection('accounts')">👥 Contas de Teste</li>
+                    <li class="nav-item" onclick="showSection('dashboard')" id="dashboardNav" style="display: none;">📊 Meu Painel</li>
+                </ul>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Home Section -->
+                <div id="homeSection" class="section active">
+                    <h2 class="section-title">Bem-vindo ao Blockchain Bank</h2>
+                    <p class="section-description">
+                        Sistema acadêmico de blockchain com supply total de 1.000.000 tokens.
+                        Este projeto implementa uma infraestrutura completa de blockchain local baseada em Ethereum.
+                    </p>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <h4>🎯 Como Funciona</h4>
+                            <p>
+                                Os usuários podem se cadastrar, receber 10 tokens iniciais e realizar transferências
+                                entre contas de forma segura e descentralizada através de smart contracts.
+                            </p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>🔒 Segurança</h4>
+                            <p>
+                                Todas as senhas são hashadas com SHA-256 e armazenadas na blockchain.
+                                Validações múltiplas garantem a integridade das transações.
+                            </p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>📖 Transparência</h4>
+                            <p>
+                                Cada operação é registrada na blockchain de forma permanente e imutável,
+                                permitindo auditabilidade completa do sistema.
+                            </p>
+                        </div>
+                        <div class="feature-card">
+                            <h4>⚡ Tecnologias</h4>
+                            <p>
+                                Desenvolvido com Solidity, Hardhat, Node.js, Express e Ethers.js,
+                                seguindo as melhores práticas da indústria.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="instruction-box" style="margin-top: 30px;">
+                        <h4>🚀 Primeiros Passos</h4>
+                        <ol>
+                            <li>Navegue até <strong>"Contas de Teste"</strong> e copie uma chave privada</li>
+                            <li>Vá para <strong>"Cadastro de Usuário"</strong> e crie sua conta</li>
+                            <li>Faça <strong>"Login"</strong> com suas credenciais</li>
+                            <li>Realize transferências no seu <strong>"Painel"</strong></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Register Section -->
+                <div id="registerSection" class="section">
+                    <h2 class="section-title">📝 Cadastro de Novo Usuário</h2>
+                    <p class="section-description">
+                        Registre-se na blockchain e receba automaticamente 10 tokens no seu saldo inicial.
+                        Você precisará de uma chave privada disponível nas contas de teste.
+                    </p>
+
+                    <div class="instruction-box">
+                        <h4>📋 Instruções para Cadastro</h4>
+                        <ol>
+                            <li>Escolha um <strong>nome de usuário único</strong> (será usado para receber transferências)</li>
+                            <li>Crie uma <strong>senha segura</strong> (será hashada antes de ser armazenada)</li>
+                            <li>Cole uma <strong>chave privada</strong> obtida na seção "Contas de Teste"</li>
+                            <li>Clique em "Cadastrar" e aguarde a confirmação da transação na blockchain</li>
+                        </ol>
+                    </div>
+
+                    <form onsubmit="register(event)">
+                        <div class="form-group">
+                            <label for="regUsername">Nome de Usuário</label>
+                            <input type="text" id="regUsername" required 
+                                   placeholder="Digite um nome único">
+                            <div class="help-text">Este nome será usado para identificar você nas transferências</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regPassword">Senha</label>
+                            <input type="password" id="regPassword" required 
+                                   placeholder="Digite uma senha segura">
+                            <div class="help-text">Sua senha será convertida em hash SHA-256 antes de ser armazenada</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="regPrivateKey">Chave Privada</label>
+                            <input type="text" id="regPrivateKey" required 
+                                   placeholder="Cole a chave privada (sem o prefixo 0x)">
+                            <div class="help-text">
+                                Vá para "Contas de Teste" e clique no botão "Copiar" de uma chave privada.
+                                Esta chave representa sua identidade na blockchain.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="registerBtn">
+                            Cadastrar Usuário
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Login Section -->
+                <div id="loginSection" class="section">
+                    <h2 class="section-title">🔐 Login no Sistema</h2>
+                    <p class="section-description">
+                        Autentique-se usando sua senha e chave privada. A verificação é feita diretamente
+                        no smart contract através da comparação de hashes.
+                    </p>
+
+                    <div class="instruction-box">
+                        <h4>📋 Instruções para Login</h4>
+                        <ol>
+                            <li>Digite a <strong>senha</strong> que você criou no cadastro</li>
+                            <li>Cole a <strong>chave privada</strong> que você usou no cadastro</li>
+                            <li>O sistema verificará suas credenciais na blockchain</li>
+                            <li>Após autenticado, você será redirecionado para o painel</li>
+                        </ol>
+                    </div>
+
+                    <form onsubmit="login(event)">
+                        <div class="form-group">
+                            <label for="loginPassword">Senha</label>
+                            <input type="password" id="loginPassword" required 
+                                   placeholder="Digite sua senha">
+                            <div class="help-text">A mesma senha usada no cadastro</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loginPrivateKey">Chave Privada</label>
+                            <input type="text" id="loginPrivateKey" required 
+                                   placeholder="Cole sua chave privada">
+                            <div class="help-text">A mesma chave privada usada no cadastro</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="loginBtn">
+                            Fazer Login
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Accounts Section -->
+                <div id="accountsSection" class="section">
+                    <h2 class="section-title">👥 Contas de Teste Disponíveis</h2>
+                    <p class="section-description">
+                        O Hardhat gera automaticamente contas de teste com saldo em ETH para pagar as taxas de gas.
+                        Escolha uma chave privada para usar no seu cadastro.
+                    </p>
+
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Importante:</strong> Estas chaves privadas são apenas para ambiente de desenvolvimento local.
+                        Nunca use chaves reais ou compartilhe chaves privadas em produção!
+                    </div>
+
+                    <div id="accountsList" class="accounts-list">
+                        <div class="loading">Carregando contas de teste</div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="loadAccounts()">
+                        🔄 Atualizar Lista de Contas
+                    </button>
+                </div>
+
+                <!-- Dashboard Section -->
+                <div id="dashboardSection" class="section">
+                    <h2 class="section-title">📊 Meu Painel de Controle</h2>
+                    <p class="section-description">
+                        Gerencie sua conta e realize transferências para outros usuários cadastrados na blockchain.
+                    </p>
+
+                    <div class="user-dashboard">
+                        <h3>💰 Suas Informações</h3>
+                        <div class="dashboard-info">
+                            <div class="dashboard-item">
+                                <span class="dashboard-label">Usuário:</span>
+                                <span class="dashboard-value" id="username">-</span>
+                            </div>
+                            <div class="dashboard-item">
+                                <span class="dashboard-label">Endereço:</span>
+                                <span class="dashboard-value" style="font-size: 11px;" id="userAddress">-</span>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <div style="font-size: 14px; opacity: 0.8; margin-bottom: 5px;">Saldo Disponível</div>
+                            <div class="balance-display" id="balance">0</div>
+                            <div style="font-size: 13px; opacity: 0.8;">tokens</div>
+                        </div>
+                    </div>
+
+                    <div class="instruction-box">
+                        <h4>📋 Como Fazer Transferências</h4>
+                        <ol>
+                            <li>Digite o <strong>nome de usuário</strong> do destinatário (deve estar cadastrado)</li>
+                            <li>Informe o <strong>valor</strong> que deseja transferir (máximo: seu saldo)</li>
+                            <li>Confirme a operação e aguarde a transação ser processada na blockchain</li>
+                            <li>Seu saldo será atualizado automaticamente após a confirmação</li>
+                        </ol>
+                    </div>
+
+                    <form onsubmit="transfer(event)">
+                        <div class="form-group">
+                            <label for="toUsername">Usuário Destinatário</label>
+                            <input type="text" id="toUsername" required 
+                                   placeholder="Digite o username do destinatário">
+                            <div class="help-text">O usuário deve estar cadastrado no sistema</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount">Valor da Transferência</label>
+                            <input type="number" id="amount" min="1" required 
+                                   placeholder="Digite o valor em tokens">
+                            <div class="help-text">Você possui <span id="balanceHint">0</span> tokens disponíveis</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="transferBtn">
+                            💸 Realizar Transferência
+                        </button>
+                    </form>
+
+                    <button class="btn btn-secondary" onclick="logout()">
+                        🚪 Sair da Conta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>
+            <strong>Blockchain Bank</strong> - Projeto Acadêmico de Infraestrutura Blockchain<br>
+            Universidade do Estado do Amazonas - Engenharia de Computação<br>
+            Desenvolvido com Solidity, Hardhat, Node.js e Ethers.js
+        </p>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentUser = null;
+        let privateKey = null;
+
+        // Load network info on page load
+        window.addEventListener('load', () => {
+            loadNetworkInfo();
+        });
+
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(sectionName + 'Section').classList.add('active');
+            event.target.classList.add('active');
+
+            // Load accounts if accounts section
+            if (sectionName === 'accounts') {
+                loadAccounts();
+            }
+
+            // Update balance hint if dashboard
+            if (sectionName === 'dashboard' && currentUser) {
+                document.getElementById('balanceHint').textContent = currentUser.balance;
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Load network info
+        async function loadNetworkInfo() {
+            try {
+                const response = await fetch(`${API_URL}/network-info`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('contractAddress').textContent = 
+                        data.contractAddress.substring(0, 10) + '...' + data.contractAddress.slice(-8);
+                    document.getElementById('totalSupply').textContent = 
+                        parseInt(data.totalSupply).toLocaleString('pt-BR') + ' tokens';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar informações da rede:', error);
+                document.getElementById('contractAddress').textContent = 'Erro ao carregar';
+                document.getElementById('totalSupply').textContent = 'Erro ao carregar';
+            }
+        }
+
+        // Load accounts
+        async function loadAccounts() {
+            const accountsList = document.getElementById('accountsList');
+            accountsList.innerHTML = '<div class="loading">Carregando contas de teste</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/accounts`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    accountsList.innerHTML = '';
+                    data.accounts.forEach((account, index) => {
+                        const div = document.createElement('div');
+                        div.className = 'account-card';
+                        div.innerHTML = `
+                            <div class="account-header">🔑 Conta ${index + 1}</div>
+                            <div class="account-detail">
+                                <div><strong>Endereço:</strong></div>
+                                <div style="font-size: 11px; font-family: 'Courier New', monospace; color: #64748b;">
+                                    ${account.address}
+                                </div>
+                            </div>
+                            <div class="account-detail">
+                                <div><strong>Saldo ETH:</strong> ${parseFloat(account.balance).toFixed(4)} ETH</div>
+                                <div style="font-size: 11px; color: #64748b;">
+                                    (usado para pagar taxas de gas nas transações)
+                                </div>
+                            </div>
+                            <div class="account-detail">
+                                <div><strong>Chave Privada:</strong></div>
+                                <div class="copy-field">
+                                    <input type="text" class="copy-input" value="${account.privateKey}" readonly>
+                                    <button class="copy-btn" onclick="copyPrivateKey('${account.privateKey}', this)">
+                                        Copiar
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        accountsList.appendChild(div);
+                    });
+                }
+            } catch (error) {
+                accountsList.innerHTML = '<div class="alert alert-error">Erro ao carregar contas. Verifique se o backend está rodando.</div>';
+                console.error('Erro ao carregar contas:', error);
+            }
+        }
+
+        // Copy private key
+        function copyPrivateKey(key, button) {
+            navigator.clipboard.writeText(key).then(() => {
+                const originalText = button.textContent;
+                button.textContent = '✓ Copiado!';
+                button.style.background = '#059669';
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '#1e3c72';
+                }, 2000);
+                showMessage('Chave privada copiada! Cole no campo de cadastro ou login.', 'success');
+            });
+        }
+
+        // Register
+        async function register(event) {
+            event.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processando...';
+            
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const privateKey = document.getElementById('regPrivateKey').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, privateKey })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(
+                        `✅ Usuário "${username}" registrado com sucesso! Você recebeu 10 tokens. Faça login para acessar seu painel.`,
+                        'success'
+                    );
+                    currentUser = data.user;
+                    window.privateKey = privateKey;
+                    
+                    // Clear form
+                    document.getElementById('regUsername').value = '';
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('regPrivateKey').value = '';
+                    
+                    // Show login section
+                    setTimeout(() => {
+                        showSection('login');
+                    }, 2000);
+                } else {
+                    showMessage('❌ Erro ao registrar: ' + (data.error || 'Erro desconhecido'), 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Erro ao conectar com o servidor. Verifique se o backend está rodando.', 'error');
+                console.error('Erro:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Cadastrar Usuário';
+            }
+        }
+
+        // Login
+        async function login(event) {
+            event.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = 'Autenticando...';
+            
+            const password = document.getElementById('loginPassword').value;
+            const privateKey = document.getElementById('loginPrivateKey').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password, privateKey })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(`✅ Login realizado com sucesso! Bem-vindo, ${data.user.username}!`, 'success');
+                    currentUser = data.user;
+                    window.privateKey = privateKey;
+                    showDashboard();
+                } else {
+                    showMessage('❌ Erro no login: ' + (data.error || 'Credenciais inválidas'), 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Erro ao conectar com o servidor. Verifique se o backend está rodando.', 'error');
+                console.error('Erro:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Fazer Login';
+            }
+        }
+
+        // Transfer
+        async function transfer(event) {
+            event.preventDefault();
+            const btn = document.getElementById('transferBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processando...';
+            
+            const toUsername = document.getElementById('toUsername').value;
+            const amount = parseInt(document.getElementById('amount').value);
+            
+            try {
+                const response = await fetch(`${API_URL}/transfer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ toUsername, amount, privateKey: window.privateKey })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(
+                        `✅ Transferência de ${amount} tokens para "${toUsername}" realizada com sucesso!`,
+                        'success'
+                    );
+                    currentUser.balance = data.newBalance;
+                    document.getElementById('balance').textContent = data.newBalance;
+                    document.getElementById('balanceHint').textContent = data.newBalance;
+                    document.getElementById('toUsername').value = '';
+                    document.getElementById('amount').value = '';
+                } else {
+                    showMessage('❌ Erro na transferência: ' + (data.error || 'Erro desconhecido'), 'error');
+                }
+            } catch (error) {
+                showMessage('❌ Erro ao conectar com o servidor. Verifique se o backend está rodando.', 'error');
+                console.error('Erro:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💸 Realizar Transferência';
+            }
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('username').textContent = currentUser.username;
+            document.getElementById('userAddress').textContent = currentUser.address;
+            document.getElementById('balance').textContent = currentUser.balance;
+            document.getElementById('balanceHint').textContent = currentUser.balance;
+            
+            // Show dashboard nav
+            document.getElementById('dashboardNav').style.display = 'block';
+            
+            // Show dashboard section
+            showSection('dashboard');
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                currentUser = null;
+                window.privateKey = null;
+                document.getElementById('dashboardNav').style.display = 'none';
+                document.querySelectorAll('input').forEach(input => input.value = '');
+                showMessage('✅ Logout realizado com sucesso!', 'success');
+                showSection('home');
+            }
+        }
+    </script>
+</body>
+</html>
